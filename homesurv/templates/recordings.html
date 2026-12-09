@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Enregistrements · Surveillance{% endblock %}
+{% block content %}
+<section class="recs">
+  <div class="days">
+    {% for d, n in days %}
+      <a href="{{ url_for('recordings', day=d) }}" class="chip {{ 'active' if d == day }}">
+        {{ d[8:10] }}/{{ d[5:7] }} <small>{{ n }}</small></a>
+    {% else %}
+      <p class="empty">Aucun enregistrement pour l'instant.</p>
+    {% endfor %}
+  </div>
+
+  {% if clips %}
+  <h2>{{ day[8:10] }}/{{ day[5:7] }}/{{ day[0:4] }} · {{ clips|length }} événement(s)</h2>
+  <div class="grid">
+    {% for c in clips %}
+    <article class="clip" id="c-{{ c.stem }}">
+      <video controls playsinline preload="none"
+             {% if c.thumb %}poster="{{ url_for('media', day=c.day, filename=c.stem ~ '.jpg') }}"{% endif %}
+             src="{{ url_for('media', day=c.day, filename=c.stem ~ '.mp4') }}#t=0.1"></video>
+      <div class="meta">
+        <strong>{{ c.time_label }}</strong>
+        <span>{% if c.duration %}{{ c.duration|round|int }} s · {% endif %}{{ c.size|filesize }}</span>
+        <span class="spacer"></span>
+        <a class="icon" href="{{ url_for('media', day=c.day, filename=c.stem ~ '.mp4', download=1) }}" title="Télécharger">⬇︎</a>
+        <form method="post" action="{{ url_for('delete_recording', day=c.day, stem=c.stem) }}"
+              onsubmit="return confirm('Supprimer cet enregistrement ?')" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="icon" title="Supprimer">🗑</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <p class="footnote">Espace utilisé : {{ usage|filesize }}</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Highlight the clip opened from a notification link (#c-HH-MM-SS)
+  const el = location.hash && document.querySelector(location.hash);
+  if (el) { el.classList.add('highlight'); el.scrollIntoView({block: 'center'}); }
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Connexion · Surveillance{% endblock %}
+{% block content %}
+<section class="login">
+  <h1>📹 Surveillance</h1>
+  {% if no_password %}
+  <p class="alert">Aucun mot de passe n'est configuré. Lancez
+    <code>python -m homesurv hash-password</code> et copiez le résultat dans
+    <code>password_hash</code> du fichier <code>config.toml</code>.</p>
+  {% endif %}
+  {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" required></label>
+    <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Se connecter</button>
+  </form>
+</section>
+{% endblock %}

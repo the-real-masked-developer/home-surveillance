@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Direct · Surveillance{% endblock %}
+{% block content %}
+<section class="live">
+  <div class="video-wrap">
+    <img id="stream" src="{{ url_for('stream') }}" alt="Flux de la caméra">
+    <div class="badges">
+      <span id="b-live" class="badge live">● DIRECT</span>
+      <span id="b-rec" class="badge rec" hidden>● REC</span>
+    </div>
+    <div id="offline" class="offline" hidden>Caméra indisponible…</div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <div class="label">Surveillance</div>
+        <div id="armed-text" class="value">…</div>
+      </div>
+      <label class="switch">
+        <input id="armed" type="checkbox" {{ 'checked' if engine.armed }}>
+        <span></span>
+      </label>
+    </div>
+    <div class="stats">
+      <div><div class="label">Dernier mouvement</div><div id="last" class="value">—</div></div>
+      <div><div class="label">Activité</div><div id="motion" class="value">—</div></div>
+      <div><div class="label">Images/s</div><div id="fps" class="value">—</div></div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('snapshot') }}" target="_blank">📷 Photo</a>
+      <a class="btn" href="{{ url_for('recordings') }}">🎞️ Enregistrements</a>
+      <button class="btn" id="test-notif">🔔 Tester la notification</button>
+    </div>
+    <p id="msg" class="msg"></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='live.js') }}"></script>
+{% endblock %}

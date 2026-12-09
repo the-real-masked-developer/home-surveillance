@@ -1,0 +1,59 @@
+# Configuration de la vidéosurveillance.
+# Créez votre fichier avec :  python -m homesurv init   (il copie ce modèle)
+
+[camera]
+source = 0            # 0 = webcam intégrée, 1 = 2e caméra, "rtsp://..." = caméra IP, "test" = image de test
+backend = "auto"      # "auto", "dshow"/"msmf" (Windows), "avfoundation" (Mac), "v4l2" (Linux)
+width = 1280
+height = 720
+fps = 15
+rotate = 0            # 0, 90, 180 ou 270
+timestamp_overlay = true
+
+[motion]
+threshold = 25        # 0-255 : plus bas = plus sensible
+min_area = 0.005      # part minimale de l'image qui doit bouger (0.005 = 0,5 %)
+max_area = 0.85       # au-delà : changement de lumière, ignoré
+min_frames = 3        # images consécutives avec mouvement avant de déclencher
+warmup_seconds = 5
+
+[recording]
+enabled = true
+directory = "recordings"
+pre_seconds = 3       # secondes enregistrées AVANT le mouvement
+post_seconds = 8      # on continue d'enregistrer 8 s après le dernier mouvement
+max_clip_seconds = 300
+retention_days = 14   # suppression automatique après 14 jours (0 = jamais)
+max_disk_gb = 20      # suppression des plus anciens au-delà de 20 Go (0 = illimité)
+
+[notify]
+cooldown_seconds = 60 # au plus une notification par minute
+
+[notify.ntfy]
+enabled = true
+server = "https://ntfy.sh"
+topic = ""            # sujet secret, à saisir aussi dans l'app ntfy de l'iPhone
+token = ""            # optionnel (serveur ntfy privé / sujet protégé)
+attach_snapshot = true
+priority = 4          # 1 à 5
+
+[notify.telegram]     # alternative / complément optionnel
+enabled = false
+bot_token = ""
+chat_id = ""
+
+[web]
+host = "0.0.0.0"
+port = 8000
+# Adresse de l'ordinateur VUE DEPUIS LE TÉLÉPHONE (lien ouvert en touchant la notification).
+# Avec Tailscale : "http://nom-du-pc:8000" ou "https://nom-du-pc.tailnet-xxxx.ts.net"
+public_url = "http://localhost:8000"
+username = "admin"
+password_hash = ""    # généré par : python -m homesurv hash-password
+stream_fps = 10
+stream_quality = 70
+
+[system]
+prevent_sleep = true  # empêche la mise en veille automatique pendant la surveillance
+armed_on_start = true
+data_dir = "data"
